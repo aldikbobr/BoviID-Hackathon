@@ -1,0 +1,21 @@
+name: notify
+on: push
+permissions:
+  issues: write
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          # новые участники дописываются сюда
+          TEAM: "@fam159357dan-png @saya019"
+        run: |
+          {
+            echo "$TEAM — **$GITHUB_ACTOR** залил изменения в \`$GITHUB_REF_NAME\`:"
+            echo '```'
+            jq -r '.commits[] | "- " + (.message | split("\n")[0])' "$GITHUB_EVENT_PATH"
+            echo '```'
+            jq -r '.compare' "$GITHUB_EVENT_PATH"
+          } > body.md
+          gh issue comment 1 --repo "$GITHUB_REPOSITORY" --body-file body.md
