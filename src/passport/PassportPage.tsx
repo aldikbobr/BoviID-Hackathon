@@ -5,6 +5,7 @@ import {
   KINDS, lactations, milkBlockedUntil, ru, SEX, STATUS, timeline, warnings,
   type Animal, type Kind, type Records,
 } from './history.ts';
+import { MovementForm, TreatmentForm } from './EntryForms.tsx';
 
 /** Разделы, скрытые от роли (повторяет правила в базе: там и есть настоящая защита). */
 const HIDDEN: Record<Role, (keyof Records)[]> = { head: [], zoo: [], vet: [], operator: ['inseminations', 'vet_events', 'exits'] };
@@ -13,7 +14,7 @@ const HIDDEN_TITLES: Partial<Record<keyof Records, string>> = { inseminations: '
 type Short = Pick<Animal, 'id' | 'inv_no' | 'name' | 'inj'>;
 interface Passport {
   animal: Animal; records: Records; mother: Short | null; calves: Short[];
-  bulls: Map<string, string | null>; authors: Map<string, string>;
+  bulls: Map<string, string | null>; authors: Map<string, string>; groups: string[];
 }
 
 const title = (a: Short) => [a.inv_no && `№ ${a.inv_no}`, a.name].filter(Boolean).join(' ') || a.inj || 'без номера';
@@ -28,7 +29,7 @@ async function fetchPassport(id: string): Promise<Passport> {
   const animal = await must<Animal | null>(supabase.from('animal_cards').select('*').eq('id', id).maybeSingle());
   if (!animal) throw new Error('Животное не найдено');
   const short = 'id, inv_no, name, inj';
-  const [inseminations, calvings, milk_tests, treatments, vet_events, movements, exits, mother, calves, bulls, profiles] = await Promise.all([
+  const [inseminations, calvings, milk_tests, treatments, vet_events, movements, exits, mother, calves, bulls, profiles, groups] = await Promise.all([
     events<Records['inseminations'][number]>('inseminations'), events<Records['calvings'][number]>('calvings'),
     events<Records['milk_tests'][number]>('milk_tests'), events<Records['treatments'][number]>('treatments'),
     events<Records['vet_events'][number]>('vet_events'), events<Records['movements'][number]>('movements'),
@@ -37,12 +38,14 @@ async function fetchPassport(id: string): Promise<Passport> {
     must<Short[]>(supabase.from('animals').select(short).eq('mother_id', id).order('birth_date')),
     must<{ code: string; name: string | null }[]>(supabase.from('bulls').select('code, name')),
     must<{ user_id: string; role: Role; full_name: string | null }[]>(supabase.from('profiles').select('user_id, role, full_name')),
+    must<{ name: string }[]>(supabase.from('groups').select('name').order('name')),
   ]);
   return {
     animal, mother, calves,
     records: { inseminations, calvings, milk_tests, treatments, vet_events, movements, exits },
     bulls: new Map(bulls.map((b) => [b.code, b.name])),
     authors: new Map(profiles.map((p) => [p.user_id, p.full_name ?? ROLES[p.role]])),
+    groups: groups.map((g) => g.name),
   };
 }
 
@@ -59,10 +62,13 @@ export function PassportPage({ id, role }: { id: string; role: Role }) {
     return () => { stale = true; };
   }, [id]);
 
+  /** После новой записи перечитываем паспорт, не сбрасывая страницу. */
+  const reload = () => fetchPassport(id).then(setData, (e: Error) => setError(e.message));
+
   if (error) return <p className="error" role="alert">Не удалось открыть паспорт: {error}</p>;
   if (!data) return <p role="status">Открываю паспорт…</p>;
 
-  const { animal: a, records, mother, calves, bulls, authors } = data;
+  const { animal: a, records, mother, calves, bulls, authors, groups } = data;
   const hidden = HIDDEN[role];
   const bull = (code: string | null, raw: string | null) => (code ? [bulls.get(code), code].filter(Boolean).join(' ') : raw ?? 'не указан');
   const notes = warnings(a, hidden.includes('exits') ? null : records.exits);
@@ -123,6 +129,19 @@ export function PassportPage({ id, role }: { id: string; role: Role }) {
             </table>
           </div>
         </section>
+      )}
+
+      {(role === 'vet' || role === 'head') && (
+        <details className="add noprint">
+          <summary>Записать лечение</summary>
+          <TreatmentForm animal={a} role={role} authors={authors} onSaved={reload} />
+        </details>
+      )}
+      {(role === 'zoo' || role === 'head') && (
+        <details className="add noprint">
+          <summary>Записать перемещение</summary>
+          <MovementForm animal={a} groups={groups} lastMove={records.movements.at(-1)?.date ?? null} onSaved={reload} />
+        </details>
       )}
 
       <section>
