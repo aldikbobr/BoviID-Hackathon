@@ -1,7 +1,7 @@
 # Инструкция для напарников
 
 ## 1. Принять приглашение (один раз)
-Откройте https://github.com/fam159357dan-png/BoviID-Hackathon/invitations и нажмите **Accept invitation**.
+Откройте https://github.com/aldikbobr/BoviID-Hackathon/invitations и нажмите **Accept invitation**.
 
 ## 2. Установить программы (один раз)
 - Git: https://git-scm.com/downloads
@@ -22,7 +22,7 @@ gh auth setup-git
 ## 3. Скачать проект (один раз)
 
 ```powershell
-gh repo clone fam159357dan-png/BoviID-Hackathon "$HOME\Desktop\BoviID-Hackathon"
+gh repo clone aldikbobr/BoviID-Hackathon "$HOME\Desktop\BoviID-Hackathon"
 ```
 
 ## 4. Открыть в Claude

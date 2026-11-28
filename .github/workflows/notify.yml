@@ -9,7 +9,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           # новые участники дописываются сюда
-          TEAM: "@fam159357dan-png @saya019"
+          TEAM: "@aldikbobr @saya019"
         run: |
           {
             echo "$TEAM — **$GITHUB_ACTOR** залил изменения в \`$GITHUB_REF_NAME\`:"
