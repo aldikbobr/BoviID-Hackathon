@@ -2,14 +2,27 @@ import { useEffect, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase.ts';
 import { ImportPage } from './import/ImportPage.tsx';
+import { SearchPage } from './passport/SearchPage.tsx';
+import { PassportPage } from './passport/PassportPage.tsx';
+import { ROLES, type Role } from './roles.ts';
 
-export type Role = 'head' | 'zoo' | 'vet' | 'operator';
-const ROLES: Record<Role, string> = { head: 'Руководитель', zoo: 'Зоотехник', vet: 'Ветврач', operator: 'Оператор' };
+/** Адрес после # — чтобы работали ссылки и кнопка «Назад». */
+function useHash() {
+  const [hash, setHash] = useState(location.hash);
+  useEffect(() => {
+    const change = () => setHash(location.hash);
+    addEventListener('hashchange', change);
+    return () => removeEventListener('hashchange', change);
+  }, []);
+  return hash;
+}
 
 export function App() {
   const [session, setSession] = useState<Session | null>();
   const [role, setRole] = useState<Role | null>();
   const userId = session?.user.id;
+  const [offline, setOffline] = useState(false);
+  const hash = useHash();
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
@@ -18,24 +31,29 @@ export function App() {
 
   useEffect(() => {
     setRole(undefined);
+    setOffline(false);
     if (!userId) return;
     supabase.from('profiles').select('role').eq('user_id', userId).maybeSingle()
-      .then(({ data }) => setRole((data?.role as Role) ?? null));
+      .then(({ data, error }) => (error ? setOffline(true) : setRole((data?.role as Role) ?? null)));
   }, [userId]);
 
   if (session === undefined) return null;
   if (!session) return <Login />;
+  const animalId = hash.startsWith('#/animal/') ? hash.slice('#/animal/'.length) : undefined;
+  const importing = hash === '#/import' && role === 'head';
   return (
     <>
       <header>
         <strong>BoviID</strong>
-        <span>{role ? ROLES[role] : session.user.email}</span>
+        {role && <nav><a href="#/" aria-current={!importing && !animalId ? 'page' : undefined}>Животные</a>
+          {role === 'head' && <a href="#/import" aria-current={importing ? 'page' : undefined}>Перенос данных</a>}</nav>}
+        <span className="who">{role ? ROLES[role] : session.user.email}</span>
         <button onClick={() => supabase.auth.signOut()}>Выйти</button>
       </header>
       <main>
         {role === null && <p className="error">Этой учётной записи не назначена роль. Обратитесь к руководителю.</p>}
-        {role === 'head' && <ImportPage />}
-        {role && role !== 'head' && <p>Разделы для вашей роли появятся в следующей версии.</p>}
+        {offline && <p className="error" role="alert">Нет связи с базой. Проверьте интернет и обновите страницу.</p>}
+        {role && (importing ? <ImportPage /> : animalId ? <PassportPage id={animalId} role={role} /> : <SearchPage />)}
       </main>
     </>
   );
