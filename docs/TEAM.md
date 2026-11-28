@@ -25,6 +25,9 @@ gh auth setup-git
 gh repo clone aldikbobr/BoviID-Hackathon "$HOME\Desktop\BoviID-Hackathon"
 ```
 
+После скачивания один раз: `cd "$HOMEDesktopBoviID-Hackathon"`, затем `npm install`. Запуск сайта: `npm run dev`.
+Логин и пароль для входа выдаёт капитан.
+
 ## 4. Открыть в Claude
 Вкладка Code → выбрать папку `BoviID-Hackathon` на рабочем столе. Файл `CLAUDE.md` Claude прочитает сам.
 
