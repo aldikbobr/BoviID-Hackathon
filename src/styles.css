@@ -53,11 +53,13 @@ dl div { box-shadow: 0 1px 2px rgba(16,40,28,.06); }
 .warn { padding-bottom: 8px; }
 
 @media (max-width: 700px) {
-  header { padding: 12px 16px; }
-  header strong { width: 100%; }
-  header nav { flex-direction: column; align-items: flex-start; }
-  header .who { margin-left: auto; align-self: flex-end; }
-  header button { align-self: flex-end; }
+  /* первая строка: название, роль, «Выйти»; ниже меню в две строки */
+  header { gap: 8px; padding: 10px 12px; }
+  header strong { font-size: 22px; margin: 0; }
+  header .who { margin-left: auto; font-size: 14px; }
+  header nav { order: 1; width: 100%; }
+  header nav a { padding: 6px 10px; font-size: 14px; }
+  header button { padding: 5px 12px; font-size: 14px; }
   h1 { font-size: 30px; }
 }
 

@@ -60,8 +60,10 @@ export function HerdPage({ query }: { query: string }) {
                     <tr key={g.name}>
                       <td><a href={link('all', g.name)}>{g.name}</a></td>
                       <td className="barcell" aria-hidden="true"><span className="bar" style={{ width: `${(g.heads / biggest) * 100}%` }} /></td>
-                      <td>{g.heads}</td><td>{n(g.pregnant, 'pregnant', g.name)}</td><td>{n(g.treated, 'treated', g.name)}</td>
-                      <td>{n(g.blocked, 'blocked', g.name)}</td><td>{n(g.incomplete, 'incomplete', g.name)}</td>
+                      <td data-label="Голов">{g.heads}</td><td data-label="Стельных">{n(g.pregnant, 'pregnant', g.name)}</td>
+                      <td data-label="На лечении">{n(g.treated, 'treated', g.name)}</td>
+                      <td data-label="Под запретом">{n(g.blocked, 'blocked', g.name)}</td>
+                      <td data-label="Неполная история">{n(g.incomplete, 'incomplete', g.name)}</td>
                     </tr>
                   ))}
                 </tbody>
