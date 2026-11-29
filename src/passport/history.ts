@@ -15,7 +15,7 @@ export interface Animal extends Stamp {
 export interface Insemination extends Stamp { date: string; bull_code: string | null; bull_raw: string | null; sexed: boolean; technician: string | null; usg_date: string | null; usg_result: string | null }
 export interface Calving extends Stamp { date: string; lactation: number | null; ease: string | null; calf_sex: string | null; calf_weight: number | null; calf_id: string | null; note: string | null }
 export interface MilkTest { date: string; milk_kg: number | null; fat: number | null; protein: number | null; scc: number | null }
-export interface Treatment extends Stamp { date: string; diagnosis: string; diagnosis_raw: string | null; drug: string | null; dose: string | null; route: string | null; course_days: number; milk_wait_days: number; vet: string | null; milk_blocked_until: string | null }
+export interface Treatment extends Stamp { date: string; diagnosis: string; diagnosis_raw: string | null; drug: string | null; dose: string | null; route: string | null; course_days: number; milk_wait_days: number | null; vet: string | null; milk_blocked_until: string | null }
 export interface VetEvent extends Stamp { date: string; kind: string; product: string | null; series: string | null; result: string | null }
 export interface Movement extends Stamp { date: string; from_group: string | null; to_group: string | null; reason: string | null }
 export interface Exit extends Stamp { date: string; kind: string; reason: string | null; weight_kg: number | null; act_no: string | null }
@@ -47,7 +47,8 @@ export function timeline(r: Records, bullName: (code: string | null, raw: string
     ...r.treatments.map((e): Entry => ({
       date: e.date, kind: 'Лечение', stamp: e,
       text: join(e.diagnosis_raw ?? e.diagnosis, e.drug, e.dose, e.route, `курс ${e.course_days} дн.`,
-        e.milk_blocked_until && `молоко не сдавать до ${ru(e.milk_blocked_until)}`, e.vet),
+        e.milk_blocked_until && `молоко не сдавать до ${ru(e.milk_blocked_until)}`,
+        e.milk_wait_days === null && 'СРОК ОЖИДАНИЯ ПО МОЛОКУ НЕИЗВЕСТЕН', e.vet),
     })),
     ...r.vet_events.map((e): Entry => ({
       date: e.date, kind: 'Вакцинации и анализы', stamp: e,

@@ -7,6 +7,7 @@ import {
 } from './history.ts';
 import { MovementForm, TreatmentForm } from './EntryForms.tsx';
 import { CalvingForm, MilkForm } from './CowForms.tsx';
+import { ExitForm, HospitalForm } from './VetForms.tsx';
 
 /** Разделы, скрытые от роли (повторяет правила в базе: там и есть настоящая защита). */
 const HIDDEN: Record<Role, (keyof Records)[]> = { head: [], zoo: [], vet: [], operator: ['inseminations', 'vet_events', 'exits'] };
@@ -155,6 +156,19 @@ export function PassportPage({ id, role }: { id: string; role: Role }) {
         <details className="add noprint">
           <summary>Записать контрольную дойку</summary>
           <MilkForm animal={a} calvings={records.calvings} treatments={records.treatments} onSaved={reload} />
+        </details>
+      )}
+
+      {a.status === 'in_herd' && role === 'vet' && (
+        <details className="add noprint">
+          <summary>Перевести в госпиталь</summary>
+          <HospitalForm key={records.movements.length} animal={a} onSaved={reload} />
+        </details>
+      )}
+      {a.status === 'in_herd' && role !== 'operator' && (
+        <details className="add noprint">
+          <summary>{role === 'vet' ? 'Записать гибель' : 'Записать выбытие'}</summary>
+          <ExitForm animal={a} role={role} onSaved={reload} />
         </details>
       )}
 

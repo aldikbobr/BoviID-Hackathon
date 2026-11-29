@@ -255,7 +255,7 @@ export function parse(sheets: Sheets, newId: () => string = () => crypto.randomU
     return {
       diagnosis: n.diagnosis(raw), diagnosis_raw: raw, drug: n.text(r.get('Препарат')), dose: n.text(r.get('Доза')),
       route: n.text(r.get('Способ введения')), course_days: n.num(r.get('Курс, дн.')) ?? 1,
-      milk_wait_days: n.num(r.get('Ожидание по молоку, дн.')) ?? 0, vet: n.text(r.get('Ветврач')),
+      milk_wait_days: n.num(r.get('Ожидание по молоку, дн.')), vet: n.text(r.get('Ветврач')),
     };
   });
 

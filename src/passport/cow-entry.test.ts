@@ -53,3 +53,37 @@ test('отёл в базе: телёнок попадает в реестр, п�
   const n = await db.query<{ n: number }>('select count(*)::int n from calvings');
   assert.equal(n.rows[0].n, 2);
 });
+
+test('выбытие, госпиталь и неизвестный срок в базе', async () => {
+  const db = new PGlite();
+  await db.exec(`
+    create role anon; create role authenticated;
+    create schema auth; create table auth.users (id uuid primary key);
+    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+    grant usage on schema auth, public to authenticated; grant execute on function auth.uid() to authenticated;
+  `);
+  const dir = new URL('../../supabase/migrations/', import.meta.url);
+  for (const file of fs.readdirSync(dir).sort()) await db.exec(fs.readFileSync(new URL(file, dir), 'utf8'));
+  const vet = '00000000-0000-0000-0000-000000000002', operator = '00000000-0000-0000-0000-000000000001';
+  const cow = '10000000-0000-0000-0000-000000000001';
+  await db.exec(`
+    insert into auth.users values ('${vet}'), ('${operator}');
+    insert into profiles (user_id, role) values ('${vet}', 'vet'), ('${operator}', 'operator');
+    insert into animals (id, inv_no, sex) values ('${cow}', 1, 'f');
+  `);
+  const as = (user: string) => db.exec(`reset role; set test.uid = '${user}'; set role authenticated`);
+  const exit = (kind: string) => db.query(`select record_exit($1, '2026-03-01', $2, 'причина', null, '')`, [cow, kind]);
+
+  await as(operator);
+  await assert.rejects(exit('гибель'), /permission denied/);
+  await as(vet);
+  await db.query(`insert into treatments (animal_id, date, diagnosis) values ($1, '2026-01-01', 'Мастит')`, [cow]);
+  const t = await db.query<{ w: number | null; u: string | null }>('select milk_wait_days w, milk_blocked_until u from treatments');
+  assert.deepEqual(t.rows[0], { w: null, u: null }, 'не указан срок — не ноль');
+  await db.query(`select to_hospital($1, '2026-02-01', '')`, [cow]);
+  assert.equal((await db.query<{ g: string }>('select current_group g from animal_cards')).rows[0].g, 'Госпиталь');
+  await assert.rejects(exit('продажа'), /permission denied/, 'ветврач не продаёт');
+  await exit('гибель');
+  assert.equal((await db.query<{ s: string }>('select status s from animals')).rows[0].s, 'dead');
+  await assert.rejects(exit('гибель'), /не числится в стаде/);
+});

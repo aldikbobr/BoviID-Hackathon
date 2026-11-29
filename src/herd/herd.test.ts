@@ -16,6 +16,9 @@ test('записи без коровы: действует только неза
   const rows = [row('01.11.2026', 5), row('01.11.2026', 0), row('20.11.2026', 5)];
   assert.deepEqual(activeUnmatched(rows, '2026-11-09').map((r) => r.until), ['2026-11-09']);
   assert.equal(activeUnmatched(rows, '2026-11-10').length, 0);
+  const empty = ['01.11.2026', 'Зорька', 'Мастит', 'препарат', null, null, 4, null, null];
+  assert.deepEqual(activeUnmatched([empty], '2026-11-20').map((r) => r.until), [null], 'пустой срок — не «чисто»');
+  assert.equal(activeUnmatched([empty], '2027-01-01').length, 0);
 });
 
 test('расчёт стада в базе: стельность, лечение, запрет и права ролей', async () => {

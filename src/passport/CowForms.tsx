@@ -94,12 +94,15 @@ export function MilkForm({ animal, calvings, treatments, onSaved }: { animal: An
     onSaved,
   );
   // запрет по молоку на дату дойки — оператор должен увидеть его до того, как сольёт молоко
-  const blocked = treatments.some((t) => t.date <= f.date && (blockedUntil(t.date, t.course_days, t.milk_wait_days) ?? '') >= f.date);
-  const until = treatments.map((t) => blockedUntil(t.date, t.course_days, t.milk_wait_days) ?? '').sort().at(-1);
+  const ends = treatments.map((t) => ({ from: t.date, to: t.milk_wait_days === null ? '' : blockedUntil(t.date, t.course_days, t.milk_wait_days) ?? '' }));
+  const blocked = ends.some((e) => e.from <= f.date && e.to >= f.date);
+  const until = ends.map((e) => e.to).sort().at(-1);
+  const unknown = treatments.some((t) => t.milk_wait_days === null && t.date <= f.date && daysInMilk(f.date, [t.date])! <= 30);
 
   return (
     <form className="entry" onSubmit={submit} noValidate>
       {blocked && until && <p className="alert wide" role="alert">Молоко этой коровы не сливать в общий танк до {ru(until)}</p>}
+      {unknown && <p className="alert wide" role="alert">У этой коровы есть лечение с неизвестным сроком ожидания: уточните у ветврача</p>}
       <label>Дата дойки<input type="date" value={f.date} max={today()} onChange={(e) => set({ date: e.target.value })} /></label>
       <label>Удой за сутки, кг<input inputMode="decimal" value={f.milk} onChange={(e) => set({ milk: e.target.value })} /></label>
       <label>Жир, %<input inputMode="decimal" value={f.fat} onChange={(e) => set({ fat: e.target.value })} /></label>

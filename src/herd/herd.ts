@@ -39,21 +39,28 @@ export function byGroup(cows: Cow[]) {
     .sort((a, b) => b.heads - a.heads);
 }
 
-export interface Unmatched { date: string; animal: string; diagnosis: string; drug: string; until: string }
+export interface Unmatched { date: string; animal: string; diagnosis: string; drug: string; until: string | null }
+
+/** Сколько дней держать в списке «проверить» лечение, у которого срок ожидания не записан. */
+export const UNKNOWN_DAYS = 30;
 
 /**
  * Записи ветжурнала без коровы, у которых запрет по молоку действует на дату `on`.
  * `raw` — строка листа: дата, животное, диагноз, препарат, доза, способ, курс, ожидание, врач.
  */
 export function activeUnmatched(rows: Cell[][], on: string): Unmatched[] {
-  return rows.flatMap((raw) => {
+  return rows.flatMap((raw): Unmatched[] => {
     const from = date(raw[0]);
-    const wait = num(raw[7]) ?? 0;
-    if (!from || wait <= 0 || from > on) return [];
+    const wait = num(raw[7]);
+    if (!from || from > on) return [];
+    const row = { date: from, animal: text(raw[1]) ?? '—', diagnosis: text(raw[2]) ?? '—', drug: text(raw[3]) ?? '—' };
+    // срок не записан — это не «чисто»: показываем, пока лечение свежее
+    if (wait === null) return (Date.parse(on) - Date.parse(from)) / 86_400_000 <= UNKNOWN_DAYS ? [{ ...row, until: null }] : [];
+    if (wait <= 0) return [];
     const end = new Date(Date.parse(from));
     end.setUTCDate(end.getUTCDate() + Math.max(num(raw[6]) ?? 1, 1) - 1 + wait);
     const until = end.toISOString().slice(0, 10);
     if (until < on) return [];
-    return [{ date: from, animal: text(raw[1]) ?? '—', diagnosis: text(raw[2]) ?? '—', drug: text(raw[3]) ?? '—', until }];
+    return [{ ...row, until }];
   });
 }
