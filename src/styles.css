@@ -1,9 +1,9 @@
-:root { --ink: #16241c; --muted: #5d6b63; --line: #dce3de; --bg: #f6f8f6; --card: #fff; --accent: #1f6b45; --bad: #a3261f; }
+:root { --ink: #16241c; --muted: #5d6b63; --line: #dce3de; --bg: #f3f6f3; --card: #fff; --accent: #1b6b3a; --brand: #12582f; --bad: #ad1f14; }
 * { box-sizing: border-box; }
 body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--bg); }
 header { display: flex; gap: 16px; align-items: center; padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--line); }
 header { flex-wrap: wrap; }
-header nav { display: flex; gap: 12px; }
+header nav { display: flex; flex-wrap: wrap; gap: 12px; }
 header nav a[aria-current] { font-weight: 700; text-decoration: none; }
 header .who { margin-left: auto; color: var(--muted); }
 a { color: var(--accent); }
@@ -32,6 +32,35 @@ dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 a.chip { color: var(--accent); }
 button.chip.on { background: var(--accent); color: #fff; }
 .muted { color: var(--muted); }
+/* Оформление */
+header { background: var(--brand); border: 0; color: #fff; padding: 12px 28px; font-weight: 600; }
+header strong { font-size: 28px; margin-right: 24px; }
+header nav { gap: 4px; }
+header nav a { color: #fff; text-decoration: none; padding: 9px 16px; border-radius: 8px; }
+header nav a:hover { background: rgba(255,255,255,.1); }
+header nav a[aria-current] { background: #fff; color: var(--brand); }
+header .who { color: #fff; }
+header button { background: none; border: 1px solid rgba(255,255,255,.6); padding: 7px 18px; }
+main { max-width: 1180px; padding: 24px 16px 48px; }
+h1 { margin: 8px 0 12px; font-size: 40px; line-height: 1.15; color: var(--brand); }
+h2 { margin: 24px 0 10px; font-size: 19px; }
+button { font-weight: 600; }
+table { border: 1px solid var(--line); border-radius: 12px; border-collapse: separate; border-spacing: 0; overflow: hidden; }
+th { background: #eaf1ec; color: var(--brand); font-size: 13px; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: #f3f8f4; }
+dl div { box-shadow: 0 1px 2px rgba(16,40,28,.06); }
+.warn { padding-bottom: 8px; }
+
+@media (max-width: 700px) {
+  header { padding: 12px 16px; }
+  header strong { width: 100%; }
+  header nav { flex-direction: column; align-items: flex-start; }
+  header .who { margin-left: auto; align-self: flex-end; }
+  header button { align-self: flex-end; }
+  h1 { font-size: 30px; }
+}
+
 @media print {
   header, .noprint { display: none; }
   body { background: #fff; font-size: 11pt; }

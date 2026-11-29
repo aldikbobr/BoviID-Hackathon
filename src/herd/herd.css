@@ -1,0 +1,68 @@
+/* «Стадо» и «Молоко под запретом». Дизайн: Назан. */
+.datebar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.datebar label, .datebar .chip, .datebar button { margin: 0; min-height: 44px; border-radius: 10px; }
+.datebar label, .datebar .chip { background: var(--card); border: 1px solid var(--line); box-shadow: 0 2px 8px rgba(16,40,28,.06); font-size: 14px; font-weight: 600; }
+.datebar label { display: flex; align-items: center; gap: 8px; padding: 0 14px; }
+.datebar label input { width: auto; margin: 0; padding: 0; border: 0; font-weight: 600; }
+.datebar button.chip { padding: 0 18px; color: var(--accent); }
+
+.info { background: #e9ecea; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; margin-bottom: 20px; }
+a.card { display: block; background: var(--card); border-radius: 14px; padding: 18px 28px 20px; color: var(--ink); text-decoration: none; box-shadow: 0 3px 14px rgba(16,40,28,.08); }
+a.card:hover { box-shadow: 0 6px 20px rgba(16,40,28,.15); }
+.card span { font-weight: 700; }
+.card strong { display: block; margin-top: 4px; font-size: 48px; line-height: 1.15; color: var(--brand); }
+a.card.bad { background: var(--bad); color: #fff; }
+.card.bad strong { color: #fff; }
+
+.herd { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+table.numbers th, table.numbers td { padding: 6px 10px; vertical-align: middle; }
+table.numbers td:first-child { white-space: nowrap; }
+table.numbers th { background: var(--card); color: var(--brand); }
+table.numbers th:not(:first-child), table.numbers td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+table.numbers td.barcell { width: 130px; text-align: left; }
+.bar { display: block; height: 14px; min-width: 3px; border-radius: 2px; background: var(--brand); }
+
+.herd .warn { margin: 0; border-radius: 14px; padding: 6px 28px 18px; }
+.herd .warn h2 { color: var(--brand); font-size: 24px; }
+.checks { list-style: none; margin: 0; padding: 0; }
+.checks li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #f0e2b4; font-weight: 700; }
+.checks li b { font-size: 28px; color: var(--brand); }
+
+.empty { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; font-weight: 700; }
+p.alert { font-size: 28px; text-align: center; padding: 16px; }
+table.milk { box-shadow: 0 3px 14px rgba(16,40,28,.08); }
+table.milk th, table.milk td { text-align: center; vertical-align: middle; padding: 16px 10px; border-right: 1px solid var(--line); }
+table.milk th:last-child, table.milk td:last-child { border-right: 0; }
+table.milk th { background: var(--card); color: var(--ink); font-size: 14px; }
+table.milk .big { font-size: 30px; font-weight: 700; white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .herd { grid-template-columns: minmax(0, 1fr); }
+  table.numbers .barcell { display: none; }
+}
+
+@media (max-width: 700px) {
+  .datebar, .datebar label { width: 100%; }
+  .datebar label input { flex: 1; font-size: 20px; }
+  .datebar button:not(.chip) { width: 100%; }
+  .cards { gap: 12px; }
+  p.alert { font-size: 21px; }
+
+  /* на телефоне каждая корова — карточка: номер слева, подробности справа */
+  table.milk, table.milk tbody { display: block; }
+  table.milk { background: none; border: 0; box-shadow: none; }
+  table.milk thead { display: none; }
+  table.milk tr { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; background: var(--card); border-left: 10px solid var(--bad); border-radius: 10px; padding: 12px 4px; margin-bottom: 12px; box-shadow: 0 3px 14px rgba(16,40,28,.08); }
+  table.milk td { grid-column: 2; display: block; text-align: left; border: 0; padding: 1px 8px; font-weight: 600; }
+  table.milk td:first-child { grid-column: 1; grid-row: 1 / span 4; }
+  table.milk td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); font-weight: 400; }
+  table.milk td:last-child { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; font-size: 26px; padding-top: 8px; }
+  table.milk td:last-child::before { font-size: 15px; }
+  table.milk tbody tr:hover td { background: none; }
+}
+
+@media print {
+  p.info { background: none; padding: 0; }
+}

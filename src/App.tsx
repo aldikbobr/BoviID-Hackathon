@@ -4,6 +4,8 @@ import { supabase } from './supabase.ts';
 import { ImportPage } from './import/ImportPage.tsx';
 import { SearchPage } from './passport/SearchPage.tsx';
 import { PassportPage } from './passport/PassportPage.tsx';
+import { HerdPage } from './herd/HerdPage.tsx';
+import { MilkPage } from './herd/MilkPage.tsx';
 import { ROLES, type Role } from './roles.ts';
 
 /** Адрес после # — чтобы работали ссылки и кнопка «Назад». */
@@ -41,19 +43,31 @@ export function App() {
   if (!session) return <Login />;
   const animalId = hash.startsWith('#/animal/') ? hash.slice('#/animal/'.length) : undefined;
   const importing = hash === '#/import' && role === 'head';
+  const [path, query = ''] = hash.split('?');
+  // оператор не видит осеменения и выбытие, поэтому сводка по стаду ему не показывается
+  const herd = path === '#/herd' && role !== 'operator';
+  const milk = path === '#/milk';
+  const current = (on: boolean) => (on ? 'page' as const : undefined);
   return (
     <>
       <header>
         <strong>BoviID</strong>
-        {role && <nav><a href="#/" aria-current={!importing && !animalId ? 'page' : undefined}>Животные</a>
-          {role === 'head' && <a href="#/import" aria-current={importing ? 'page' : undefined}>Перенос данных</a>}</nav>}
+        {role && (
+          <nav>
+            <a href="#/" aria-current={current(!importing && !herd && !milk && !animalId)}>Животные</a>
+            {role !== 'operator' && <a href="#/herd" aria-current={current(herd)}>Стадо</a>}
+            <a href="#/milk" aria-current={current(milk)}>Молоко под запретом</a>
+            {role === 'head' && <a href="#/import" aria-current={current(importing)}>Перенос данных</a>}
+          </nav>
+        )}
         <span className="who">{role ? ROLES[role] : session.user.email}</span>
         <button onClick={() => supabase.auth.signOut()}>Выйти</button>
       </header>
       <main>
         {role === null && <p className="error">Этой учётной записи не назначена роль. Обратитесь к руководителю.</p>}
         {offline && <p className="error" role="alert">Нет связи с базой. Проверьте интернет и обновите страницу.</p>}
-        {role && (importing ? <ImportPage /> : animalId ? <PassportPage id={animalId} role={role} /> : <SearchPage />)}
+        {role && (importing ? <ImportPage /> : herd ? <HerdPage query={query} /> : milk ? <MilkPage />
+          : animalId ? <PassportPage id={animalId} role={role} /> : <SearchPage />)}
       </main>
     </>
   );
