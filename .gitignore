@@ -5,6 +5,8 @@ dist/
 .env.*
 !.env.example
 .dev.vars
+# файлы для итоговой формы
+submission/
 # данные заказчика не коммитим
 data/
 *.xlsx
