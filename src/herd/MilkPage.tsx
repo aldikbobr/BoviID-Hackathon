@@ -12,6 +12,13 @@ interface Unknown { animal_id: string; date: string; diagnosis: string; drug: st
 
 const cowsWord = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'корова' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'коровы' : 'коров');
 
+/**
+ * Чьё молоко нельзя сдавать на выбранную дату. Три списка:
+ * - коровы под запретом: treatments, где date ≤ дата ≤ milk_blocked_until
+ *   (milk_blocked_until = date + course_days − 1 + milk_wait_days, считает база);
+ * - «срок неизвестен»: treatments без milk_wait_days за последние UNKNOWN_DAYS дней;
+ * - «проверить вручную»: строки ветжурнала без коровы (import_issues), см. activeUnmatched в herd.ts.
+ */
 export function MilkPage() {
   const [date, setDate] = useDate();
   const { cows, error, lastTreatment } = useHerd(date);

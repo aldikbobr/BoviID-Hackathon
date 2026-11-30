@@ -9,7 +9,17 @@ const link = (filter: Filter, group?: string) => `#/herd?${new URLSearchParams(g
 const CARDS: Filter[] = ['all', 'pregnant', 'treated', 'blocked'];
 const CHECKS: Filter[] = ['no_inj', 'no_birth', 'no_mother', 'no_father', 'group_mismatch'];
 
-/** `query` — часть адреса после `?`: какой список открыт. */
+/**
+ * Откуда цифры. Все считаются из одной выборки herd_state(дата) — supabase/migrations/004_herd.sql,
+ * по строке на каждое животное со статусом in_herd; здесь они только подсчитываются.
+ * - «Сейчас в стаде»: animals.status = 'in_herd'.
+ * - «Стельные»: inseminations.usg_result = 'pregnant' у последнего осеменения до даты и нет отёла (calvings) после него.
+ * - «На лечении»: дата попадает в курс из treatments (date … date + course_days − 1).
+ * - «Под запретом»: treatments.milk_blocked_until не раньше даты (date + course_days − 1 + milk_wait_days).
+ * - «Неполная история»: нет ИНЖ, даты рождения, матери или отца, либо animals.group_name ≠ группе из movements.
+ *
+ * `query` — часть адреса после `?`: какой список открыт.
+ */
 export function HerdPage({ query }: { query: string }) {
   const [date, setDate] = useDate();
   const { cows, error, lastTreatment } = useHerd(date);

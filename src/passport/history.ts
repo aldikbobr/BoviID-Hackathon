@@ -73,7 +73,11 @@ const average = (values: (number | null)[]) => {
   return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 100) / 100 : null;
 };
 
-/** Контрольные дойки по лактациям: дойка относится к последнему отёлу перед ней. */
+/**
+ * Контрольные дойки (milk_tests) по лактациям: дойка относится к последнему отёлу (calvings) перед ней.
+ * avgMilk, fat, protein — средние по дойкам лактации (пустые значения не считаются), maxMilk — максимум,
+ * lastScc — соматические клетки из последней дойки, где они записаны.
+ */
 export function lactations(calvings: Calving[], tests: MilkTest[]): Lactation[] {
   // двойня — две записи с одной датой, лактация одна
   const starts = [...new Map(calvings.map((c) => [c.date, c])).values()].sort((a, b) => a.date.localeCompare(b.date));

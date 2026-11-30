@@ -57,6 +57,60 @@
 
 Через сайт ничего не удаляется. Автора и время записи ставит база, прежние значения при исправлении остаются в журнале.
 
+## Технологии и почему
+- **PostgreSQL (Supabase).** Данные связаны между собой (животное и его события), нужны внешние ключи и ограничения. Права ролей проверяет сама база (Row Level Security), поэтому их не обойти из браузера. Вход, серверные функции и бесплатный тариф для пилота идут вместе с ней; это обычный PostgreSQL, его можно перенести на свой сервер.
+- **Без ORM.** Сайт обращается к базе через `supabase-js`. Расчёты и записи из нескольких шагов (отёл, выбытие, картина по стаду) написаны на SQL в миграциях. Схема описана в одном месте, и правила действуют при любом обращении.
+- **React, TypeScript, Vite.** Один сайт для телефона и компьютера, типы ловят ошибки до запуска.
+- **Cloudflare** отдаёт готовый сайт; своего сервера содержать не нужно.
+
+## База данных
+Полная схема: [001_schema.sql](supabase/migrations/001_schema.sql), изменения к ней в [supabase/migrations](supabase/migrations).
+
+```mermaid
+erDiagram
+  animals ||--o{ animals : "мать"
+  bulls ||--o{ animals : "отец"
+  groups ||--o{ animals : "группа по реестру"
+  animals ||--o{ inseminations : ""
+  animals ||--o{ calvings : ""
+  animals ||--o{ milk_tests : ""
+  animals ||--o{ treatments : ""
+  animals ||--o{ vet_events : ""
+  animals ||--o{ movements : ""
+  animals ||--o{ exits : ""
+```
+
+| Таблица | Основные поля |
+|---|---|
+| `animals` | id (внутренний ключ), inj, inv_no, name, sex, breed, birth_date, mother_id, father_code, group_name, status |
+| `inseminations` | animal_id, date, bull_code, technician, usg_date, usg_result |
+| `calvings` | animal_id, date, lactation, ease, calf_sex, calf_id |
+| `milk_tests` | animal_id, date, milk_kg, fat, protein, scc, dim |
+| `treatments` | animal_id, date, diagnosis, drug, course_days, milk_wait_days, milk_blocked_until (считает база) |
+| `vet_events` | animal_id, date, kind, product, result |
+| `movements` | animal_id, date, from_group, to_group, reason |
+| `exits` | animal_id, date, kind, reason, weight_kg, act_no |
+| `bulls`, `groups` | справочники быков и групп |
+| `profiles` | user_id, role, full_name |
+| `import_issues` | строки Excel, которые не удалось разобрать, с причиной |
+| `audit_log` | прежние значения при исправлениях |
+
+Представление `animal_cards` добавляет к животному текущую группу (из последнего перемещения).
+
+## Откуда цифры на экранах
+D — выбранная дата. Состав стада и группы всегда текущие.
+
+| Цифра | Таблицы | Правило |
+|---|---|---|
+| Сейчас в стаде | `animals` | status = in_herd |
+| Стельные | `inseminations`, `calvings` | у последнего осеменения до D результат УЗИ «стельная», и после него до D не было отёла |
+| На лечении | `treatments` | D попадает в курс: от date до date + course_days − 1 |
+| Молоко под запретом | `treatments` | date ≤ D ≤ date + course_days − 1 + milk_wait_days |
+| Неполная история | `animals`, `movements` | нет ИНЖ, даты рождения, матери или отца, либо группа в реестре не сходится с перемещениями |
+| Удои по лактациям | `milk_tests`, `calvings` | дойка относится к последнему отёлу перед ней; средние по дойкам лактации |
+
+Расчёт по стаду: функция `herd_state` в [004_herd.sql](supabase/migrations/004_herd.sql).
+
 ## Как запустить пилот у заказчика
 1. Создать проект Supabase и по порядку выполнить файлы из `supabase/migrations/`.
 2. Вписать адрес и publishable-ключ в `src/supabase.ts`.
@@ -80,10 +134,13 @@ npm run deploy
 ```
 | Где | Что |
 |---|---|
+| `src/App.tsx`, `src/roles.ts` | вход, меню и разделы по ролям |
+| `src/supabase.ts` | подключение к базе |
 | `supabase/migrations/` | таблицы, права ролей, функции записи |
 | `supabase/functions/passport-ai/` | серверная функция ИИ-разбора |
 | `src/import/` | чтение Excel, чистка, привязка событий, загрузка |
 | `src/passport/` | поиск, паспорт, формы ввода |
 | `src/herd/` | картина по стаду и «Молоко под запретом» |
+| `CLAUDE.md` | правила для ИИ-помощника, с которым писался код |
 
 Данные заказчика в репозитории не хранятся. Секретных ключей в коде нет: publishable-ключ Supabase открыт по замыслу, доступ ограничен правилами в базе.
