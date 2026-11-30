@@ -11,7 +11,7 @@ const today = () => new Date().toLocaleDateString('sv');
 const explain = (message: string) => (/row-level security|permission denied/.test(message) ? 'У вас нет права на такую запись.' : `Не сохранено: ${message}`);
 
 /** Общая часть формы: проверка, отправка, сообщения. */
-function useSave<T>(empty: () => T, check: (f: T) => string[], send: (f: T) => Promise<string | null>, onSaved: () => void) {
+export function useSave<T>(empty: () => T, check: (f: T) => string[], send: (f: T) => Promise<string | null>, onSaved: () => void) {
   const [f, setF] = useState<T>(empty);
   const [errors, setErrors] = useState<string[]>([]);
   const [done, setDone] = useState(false);

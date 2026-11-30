@@ -12,7 +12,7 @@ export interface Animal extends Stamp {
   origin: string | null; origin_number: string | null; arrival_date: string | null; group_name: string | null;
   current_group: string | null; status: string; note: string | null;
 }
-export interface Insemination extends Stamp { date: string; bull_code: string | null; bull_raw: string | null; sexed: boolean; technician: string | null; usg_date: string | null; usg_result: string | null }
+export interface Insemination extends Stamp { id: number; date: string; bull_code: string | null; bull_raw: string | null; sexed: boolean; technician: string | null; usg_date: string | null; usg_result: string | null }
 export interface Calving extends Stamp { date: string; lactation: number | null; ease: string | null; calf_sex: string | null; calf_weight: number | null; calf_id: string | null; note: string | null }
 export interface MilkTest { date: string; milk_kg: number | null; fat: number | null; protein: number | null; scc: number | null }
 export interface Treatment extends Stamp { date: string; diagnosis: string; diagnosis_raw: string | null; drug: string | null; dose: string | null; route: string | null; course_days: number; milk_wait_days: number | null; vet: string | null; milk_blocked_until: string | null }

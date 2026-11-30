@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../supabase.ts';
+import type { Role } from '../roles.ts';
 import { ru, SEX, STATUS, type Animal } from './history.ts';
 
 const LIMIT = 50;
 
-export function SearchPage() {
+export function SearchPage({ role }: { role: Role }) {
   const [query, setQuery] = useState(() => sessionStorage.getItem('search') ?? '');
   const [found, setFound] = useState<{ rows: Animal[]; total: number }>();
   const [error, setError] = useState('');
@@ -28,7 +29,10 @@ export function SearchPage() {
 
   return (
     <>
-      <h1>Животные</h1>
+      <div className="titlebar">
+        <h1>Животные</h1>
+        {(role === 'head' || role === 'zoo') && <a className="add-button" href="#/new">+ Добавить животное</a>}
+      </div>
       <label>Инвентарный номер, ИНЖ или кличка
         <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Например, 1001 или Зорька" autoFocus />
       </label>

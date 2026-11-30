@@ -8,6 +8,8 @@ import {
 import { MovementForm, TreatmentForm } from './EntryForms.tsx';
 import { CalvingForm, MilkForm } from './CowForms.tsx';
 import { ExitForm, HospitalForm } from './VetForms.tsx';
+import { EditForm } from './AnimalForms.tsx';
+import { InseminationForm, UsgForm, VetEventForm } from './BreedingForms.tsx';
 
 /** Разделы, скрытые от роли (повторяет правила в базе: там и есть настоящая защита). */
 const HIDDEN: Record<Role, (keyof Records)[]> = { head: [], zoo: [], vet: [], operator: ['inseminations', 'vet_events', 'exits'] };
@@ -78,6 +80,9 @@ export function PassportPage({ id, role }: { id: string; role: Role }) {
   const history = timeline(records, bull).filter((e) => filter === 'Все' || e.kind === filter);
   const milk = lactations(records.calvings, records.milk_tests);
   const byId = new Map(calves.map((c) => [c.id, c]));
+  // последнее осеменение без результата УЗИ
+  const awaitingUsg = records.inseminations.filter((i) => !i.usg_result).at(-1);
+  const breeder = role === 'head' || role === 'zoo';
 
   const facts: [string, React.ReactNode][] = [
     ['ИНЖ', a.inj ?? '—'], ['Инвентарный номер', a.inv_no ?? '—'], ['Пол', SEX[a.sex]], ['Порода', a.breed ?? '—'],
@@ -169,6 +174,31 @@ export function PassportPage({ id, role }: { id: string; role: Role }) {
         <details className="add noprint">
           <summary>{role === 'vet' ? 'Записать гибель' : 'Записать выбытие'}</summary>
           <ExitForm animal={a} role={role} onSaved={reload} />
+        </details>
+      )}
+
+      {breeder && (
+        <details className="add noprint">
+          <summary>Исправить данные паспорта</summary>
+          <EditForm key={a.id} animal={a} motherInv={mother?.inv_no ?? null} onSaved={reload} />
+        </details>
+      )}
+      {breeder && a.sex === 'f' && a.status === 'in_herd' && (
+        <details className="add noprint">
+          <summary>Записать осеменение</summary>
+          <InseminationForm key={records.inseminations.length} animal={a} onSaved={reload} />
+        </details>
+      )}
+      {breeder && awaitingUsg && a.status === 'in_herd' && (
+        <details className="add noprint">
+          <summary>Записать результат УЗИ</summary>
+          <UsgForm key={awaitingUsg.id} insemination={awaitingUsg} onSaved={reload} />
+        </details>
+      )}
+      {(role === 'head' || role === 'vet') && a.status === 'in_herd' && (
+        <details className="add noprint">
+          <summary>Записать вакцинацию или анализ</summary>
+          <VetEventForm key={records.vet_events.length} animal={a} onSaved={reload} />
         </details>
       )}
 

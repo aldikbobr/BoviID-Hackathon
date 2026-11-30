@@ -4,6 +4,7 @@ import { supabase } from './supabase.ts';
 import { ImportPage } from './import/ImportPage.tsx';
 import { SearchPage } from './passport/SearchPage.tsx';
 import { PassportPage } from './passport/PassportPage.tsx';
+import { NewAnimalPage } from './passport/AnimalForms.tsx';
 import { HerdPage } from './herd/HerdPage.tsx';
 import { MilkPage } from './herd/MilkPage.tsx';
 import { ROLES, type Role } from './roles.ts';
@@ -47,6 +48,7 @@ export function App() {
   // оператор не видит осеменения и выбытие, поэтому сводка по стаду ему не показывается
   const herd = path === '#/herd' && role !== 'operator';
   const milk = path === '#/milk';
+  const adding = path === '#/new' && (role === 'head' || role === 'zoo');
   const current = (on: boolean) => (on ? 'page' as const : undefined);
   return (
     <>
@@ -67,7 +69,7 @@ export function App() {
         {role === null && <p className="error">Этой учётной записи не назначена роль. Обратитесь к руководителю.</p>}
         {offline && <p className="error" role="alert">Нет связи с базой. Проверьте интернет и обновите страницу.</p>}
         {role && (importing ? <ImportPage /> : herd ? <HerdPage query={query} /> : milk ? <MilkPage />
-          : animalId ? <PassportPage id={animalId} role={role} /> : <SearchPage />)}
+          : adding ? <NewAnimalPage /> : animalId ? <PassportPage id={animalId} role={role} /> : <SearchPage role={role} />)}
       </main>
     </>
   );
