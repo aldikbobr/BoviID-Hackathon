@@ -10,6 +10,7 @@ import { CalvingForm, MilkForm } from './CowForms.tsx';
 import { ExitForm, HospitalForm } from './VetForms.tsx';
 import { EditForm } from './AnimalForms.tsx';
 import { InseminationForm, UsgForm, VetEventForm } from './BreedingForms.tsx';
+import { AiSummary } from './AiSummary.tsx';
 
 /** Разделы, скрытые от роли (повторяет правила в базе: там и есть настоящая защита). */
 const HIDDEN: Record<Role, (keyof Records)[]> = { head: [], zoo: [], vet: [], operator: ['inseminations', 'vet_events', 'exits'] };
@@ -111,6 +112,8 @@ export function PassportPage({ id, role }: { id: string; role: Role }) {
           <ul>{notes.map((n) => <li key={n}>{n}</li>)}</ul>
         </section>
       )}
+
+      {role !== 'operator' && <AiSummary key={a.id} animalId={a.id} />}
 
       {calves.length > 0 && (
         <section>
